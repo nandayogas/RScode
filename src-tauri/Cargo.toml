@@ -1,0 +1,19 @@
+[package]
+name = "rscode"
+version = "0.1.0"
+description = "RScode — mobile-first AI development environment"
+edition.workspace = true
+license.workspace = true
+
+[lib]
+name = "rscode_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "=2.8.1", features = [] }
+
+[dependencies]
+rscode-core = { path = "../crates/rscode-core" }
+tauri = { version = "=2.13.1", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
