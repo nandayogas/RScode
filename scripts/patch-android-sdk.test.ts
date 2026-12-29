@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error plain .mjs module without type declarations
-import { patchGradleSdk, resolveSdk } from './patch-android-sdk.mjs';
+import { patchGradleSdk, platform37Installed, resolveSdk, setGradleSdk } from './patch-android-sdk.mjs';
 
 const gradle = `android {
     compileSdk = 37
@@ -39,5 +39,17 @@ describe('patchGradleSdk', () => {
   it('defaults to 36 and honors explicit env', () => {
     expect(resolveSdk({})).toBe(36);
     expect(resolveSdk({ RSCODE_ANDROID_SDK: '37' })).toBe(37);
+  });
+});
+
+describe('setGradleSdk / platform37Installed', () => {
+  it('sets compile/target SDK exactly, including raising back to 37', () => {
+    const lowered = patchGradleSdk(gradle, 36);
+    expect(setGradleSdk(lowered, 37)).toContain('compileSdk = 37');
+    expect(setGradleSdk(lowered, 37)).toContain('targetSdk = 37');
+  });
+  it('reports missing platform for empty/unknown SDK roots (edge)', () => {
+    expect(platform37Installed(undefined)).toBe(false);
+    expect(platform37Installed('/nonexistent-sdk-root')).toBe(false);
   });
 });
