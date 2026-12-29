@@ -3,7 +3,7 @@
 // Runs only in GitHub Actions; never fails the build by itself.
 
 import { execFileSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { chmodSync, existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -45,14 +45,46 @@ function main() {
     `[rscode-diag] java=${process.env.JAVA_HOME ?? '?'} android=${process.env.ANDROID_HOME ?? '?'} ndk=${process.env.NDK_HOME ?? '?'}`,
   );
   run('java-version', 'java', ['-version'], root);
-  if (!existsSync(join(androidDir, 'gradlew'))) {
-    console.log('[rscode-diag] gradlew missing; skipping Gradle diagnostics.');
-    return;
-  }
-  run('gradle-version', './gradlew', ['--version'], androidDir);
-  run('buildSrc-compileKotlin', './gradlew', [':buildSrc:compileKotlin', '--stacktrace'], androidDir);
+  installGradleWrapper(androidDir);
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   main();
+}
+
+
+export const WRAPPER_MARKER = 'rscode-ci-gradle-wrapper';
+
+export function gradleWrapperSource() {
+  return `#!/usr/bin/env python3
+# ${WRAPPER_MARKER}: captures Gradle output and emits it as a GitHub
+# annotation on failure, since workflow logs are not publicly readable.
+import subprocess, sys, os
+real = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'gradlew.real')
+proc = subprocess.run([real] + sys.argv[1:], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+sys.stdout.write(proc.stdout)
+if proc.returncode != 0:
+    lines = [l for l in proc.stdout.splitlines() if l.strip()]
+    start = next((i for i, l in enumerate(lines) if 'FAILURE' in l or 'What went wrong' in l), max(0, len(lines) - 30))
+    tail = '\\n'.join(lines[start:start + 30])
+    esc = tail.replace('%', '%25').replace('\\r', '%0D').replace('\\n', '%0A')
+    print(f'::error title=RScode Gradle assemble::{esc}')
+sys.exit(proc.returncode)
+`;
+}
+
+export function installGradleWrapper(androidDir) {
+  const gradlew = join(androidDir, 'gradlew');
+  const real = join(androidDir, 'gradlew.real');
+  if (!existsSync(gradlew)) {
+    console.log('[rscode-diag] gradlew missing; skipping wrapper.');
+    return false;
+  }
+  if (readFileSync(gradlew, 'utf8').includes(WRAPPER_MARKER)) return true;
+  renameSync(gradlew, real);
+  writeFileSync(gradlew, gradleWrapperSource());
+  chmodSync(gradlew, 0o755);
+  chmodSync(real, 0o755);
+  console.log('[rscode-diag] Gradle output wrapper installed.');
+  return true;
 }

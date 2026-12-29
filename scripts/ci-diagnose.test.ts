@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error plain .mjs module without type declarations
-import { errorTail, escapeWorkflowCommand } from './ci-diagnose.mjs';
+import { errorTail, escapeWorkflowCommand, gradleWrapperSource, WRAPPER_MARKER } from './ci-diagnose.mjs';
 
 describe('ci-diagnose helpers', () => {
   it('escapes workflow command characters', () => {
@@ -14,5 +14,14 @@ describe('ci-diagnose helpers', () => {
   it('falls back to tail when no failure marker (edge)', () => {
     expect(errorTail('one\ntwo', 1)).toBe('two');
     expect(errorTail('')).toBe('');
+  });
+});
+
+describe('gradle wrapper', () => {
+  it('contains marker and annotation emission', () => {
+    const src = gradleWrapperSource();
+    expect(src).toContain(WRAPPER_MARKER);
+    expect(src).toContain('::error title=RScode Gradle assemble::');
+    expect(src).toContain('gradlew.real');
   });
 });
