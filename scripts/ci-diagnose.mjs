@@ -45,7 +45,8 @@ function main() {
     `[rscode-diag] java=${process.env.JAVA_HOME ?? '?'} android=${process.env.ANDROID_HOME ?? '?'} ndk=${process.env.NDK_HOME ?? '?'}`,
   );
   run('java-version', 'java', ['-version'], root);
-  installGradleWrapper(androidDir);
+  // NOTE: do not wrap gradlew; Tauri may invoke it via sh, which breaks a
+  // Python wrapper and fails the build before Rust compilation (CI run #5/#6).
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

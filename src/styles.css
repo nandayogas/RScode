@@ -72,3 +72,43 @@ button.icon.danger { color: #fca5a5; }
   .bottom-nav { display: none; }
   .app-shell { grid-template-rows: auto 1fr; }
 }
+
+/* Phase 2: command palette, search/git/settings panels, light theme */
+.bottom-nav { grid-template-columns: repeat(6, 1fr); }
+h3 { font-size: .92rem; margin: 1rem 0 .5rem; }
+.grow { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.compact-button { padding: .35rem .6rem; min-height: 2.1rem; font-size: .85rem; }
+.palette-button kbd { font-size: .7rem; opacity: .75; }
+.palette-backdrop { position: fixed; inset: 0; background: rgba(2, 6, 23, .65); z-index: 50; display: flex; justify-content: center; align-items: flex-start; padding: 8dvh .8rem .8rem; }
+.palette { width: min(560px, 100%); max-height: 76dvh; overflow: auto; background: #0f172a; border: 1px solid #334155; border-radius: .9rem; padding: .7rem; box-shadow: 0 24px 60px rgba(0,0,0,.5); }
+.palette input { margin: 0 0 .6rem; }
+.palette-list, .result-list { list-style: none; padding: 0; margin: .6rem 0; display: grid; gap: .4rem; }
+.palette-list button { width: 100%; display: flex; justify-content: space-between; gap: 1rem; background: transparent; color: inherit; text-align: left; }
+.palette-list button:hover, .palette-list li:first-child button { background: #1d4ed8; color: white; }
+.palette-list small { opacity: .7; }
+.result-list li { display: flex; gap: .5rem; align-items: center; border: 1px solid #1e293b; border-radius: .65rem; padding: .45rem .6rem; }
+.result-item { flex: 1; min-width: 0; background: transparent; color: inherit; text-align: left; padding: .2rem; min-height: 2rem; }
+.result-item strong, .result-item span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.result-item span { opacity: .75; font-size: .82rem; }
+.git-state { font-size: .72rem; font-weight: 700; text-transform: uppercase; border-radius: 999px; padding: .15rem .5rem; border: 1px solid currentColor; }
+.git-added { color: #4ade80; }
+.git-modified { color: #facc15; }
+.git-deleted { color: #f87171; }
+.diff-output { overflow: auto; white-space: pre; background: #020617; border: 1px solid #1e293b; border-radius: .8rem; padding: .8rem; font-size: .8rem; max-height: 50dvh; }
+.app-shell.theme-light { background: #f1f5f9; color: #0f172a; }
+.app-shell.theme-light .topbar, .app-shell.theme-light .bottom-nav { background: #ffffff; border-color: #cbd5e1; }
+.app-shell.theme-light .sidebar, .app-shell.theme-light .side-panel { background: #f8fafc; border-color: #cbd5e1; }
+.app-shell.theme-light .topbar span, .app-shell.theme-light .muted { color: #64748b; }
+.app-shell.theme-light button.secondary { background: #e2e8f0; color: #1e3a8a; border-color: #cbd5e1; }
+.app-shell.theme-light input, .app-shell.theme-light textarea, .app-shell.theme-light select { background: #ffffff; color: #0f172a; border-color: #cbd5e1; }
+.app-shell.theme-light label { color: #334155; }
+.app-shell.theme-light .tree-item { color: #1e3a8a; }
+.app-shell.theme-light .tree-item.active { color: white; }
+.app-shell.theme-light .tabs { background: #e2e8f0; border-color: #cbd5e1; }
+.app-shell.theme-light .tab > button:first-child { color: #334155; }
+.app-shell.theme-light .tab.active { background: #ffffff; }
+.app-shell.theme-light .editor-area { background: #ffffff; }
+.app-shell.theme-light .chat, .app-shell.theme-light .palette { background: #ffffff; border-color: #cbd5e1; color: #0f172a; }
+.app-shell.theme-light .result-list li { border-color: #cbd5e1; }
+.app-shell.theme-light .bottom-nav button { color: #64748b; }
+.app-shell.theme-light .bottom-nav button.active { color: #1d4ed8; }

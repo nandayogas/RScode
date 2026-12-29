@@ -9,6 +9,7 @@ import { markdown } from '@codemirror/lang-markdown';
 import { python } from '@codemirror/lang-python';
 import { rust } from '@codemirror/lang-rust';
 import { oneDark } from '@codemirror/theme-one-dark';
+import { DEFAULT_SETTINGS, type Settings } from '../lib/settings';
 
 function languageFor(path: string): Extension[] {
   const lower = path.toLowerCase();
@@ -27,9 +28,10 @@ interface Props {
   path: string;
   value: string;
   onChange: (path: string, value: string) => void;
+  settings?: Settings;
 }
 
-export function CodeEditor({ path, value, onChange }: Props) {
+export function CodeEditor({ path, value, onChange, settings = DEFAULT_SETTINGS }: Props) {
   const hostRef = useRef<HTMLDivElement | null>(null);
   const viewRef = useRef<EditorView | null>(null);
   const statesRef = useRef(new Map<string, EditorState>());
@@ -43,9 +45,11 @@ export function CodeEditor({ path, value, onChange }: Props) {
       doc,
       extensions: [
         basicSetup,
-        oneDark,
+        ...(settings.theme === 'dark' ? [oneDark] : []),
         ...languageFor(filePath),
-        EditorView.lineWrapping,
+        ...(settings.wordWrap ? [EditorView.lineWrapping] : []),
+        EditorState.tabSize.of(settings.tabSize),
+        EditorView.theme({ '&': { fontSize: `${settings.fontSize}px` } }),
         EditorView.updateListener.of((update) => {
           if (update.docChanged) onChangeRef.current(currentPathRef.current, update.state.doc.toString());
         }),
@@ -70,6 +74,34 @@ export function CodeEditor({ path, value, onChange }: Props) {
     // value is intentionally not a dependency: editor owns the document while typing.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [path]);
+
+  const settingsKey = `${settings.theme}|${settings.fontSize}|${settings.tabSize}|${settings.wordWrap}`;
+  const appliedSettingsRef = useRef(settingsKey);
+  useEffect(() => {
+    if (appliedSettingsRef.current === settingsKey || !viewRef.current) return;
+    appliedSettingsRef.current = settingsKey;
+    const view = viewRef.current;
+    const doc = view.state.doc.toString();
+    const anchor = view.state.selection.main.anchor;
+    const makeState = (filePath: string, text: string) => EditorState.create({
+      doc: text,
+      selection: { anchor: Math.min(anchor, text.length) },
+      extensions: [
+        basicSetup,
+        ...(settings.theme === 'dark' ? [oneDark] : []),
+        ...languageFor(filePath),
+        ...(settings.wordWrap ? [EditorView.lineWrapping] : []),
+        EditorState.tabSize.of(settings.tabSize),
+        EditorView.theme({ '&': { fontSize: `${settings.fontSize}px` } }),
+        EditorView.updateListener.of((update) => {
+          if (update.docChanged) onChangeRef.current(currentPathRef.current, update.state.doc.toString());
+        }),
+      ],
+    });
+    statesRef.current.clear();
+    view.setState(makeState(currentPathRef.current, doc));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [settingsKey]);
 
   useEffect(() => () => {
     viewRef.current?.destroy();

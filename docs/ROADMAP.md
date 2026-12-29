@@ -29,15 +29,28 @@ Status gate dicatat apa adanya di README. Item yang belum dijalankan ditulis **B
 
 ## Phase 2 — Core IDE
 
-- Storage Android asli (app-private + Storage Access Framework) dengan permission yang jelas.
-- Search/replace lintas file, command palette, autocomplete dasar yang lebih dalam.
-- Syntax/language support tambahan bertahap.
-- Terminal proses lokal yang didukung Android, dengan konfirmasi eksekusi.
-- Git dasar: init, status, diff, stage, commit, branch, clone/pull/push dengan kredensial aman.
-- Live preview yang lebih kuat dan project template awal.
-- Settings dasar, tema, font editor, aksesibilitas.
+Increment lokal selesai di level source (2026-12-30), detail di `docs/PHASE2.md`:
+
+- [x] Search/replace lintas file (case/kata utuh/regex, ganti satu/semua) + unit test.
+- [x] Command palette (registry + fuzzy ranking, `Ctrl+K`) terintegrasi aksi yang ada.
+- [x] Settings dasar: tema gelap/terang, font editor, tab size, word wrap, persisten + validasi.
+- [x] Project template awal (Web Kosong, Todo, Catatan Markdown) tanpa menimpa file diam-diam.
+- [x] Git lokal berbasis snapshot: init, status, diff, stage, commit, branch + peringatan konflik. Bukan protokol Git asli.
+- [x] Abstraksi storage (`ProjectStorageAdapter`) + implementasi localStorage/in-memory; kontrak adapter Android SAF/app-private terdokumentasi.
+- [ ] Storage Android asli (app-private + Storage Access Framework) dengan permission yang jelas. **BELUM DITES** — baru kontraknya.
+- [ ] Git clone/pull/push dengan kredensial aman (remote/protokol asli).
+- [ ] Terminal proses lokal yang didukung Android, dengan konfirmasi eksekusi.
+- [ ] Autocomplete dasar yang lebih dalam; syntax/language support tambahan bertahap.
+- [ ] Live preview yang lebih kuat; aksesibilitas lanjutan.
 
 Gate: proyek nyata dapat dibuat, diedit, dicari, di-commit, dan preview dijalankan dari HP; tes unit/integrasi lolos; uji perangkat RAM 4 GB dicatat.
+
+Status gate increment ini:
+
+- [x] `npm test` lolos (57/57, 2026-12-30; 28 tes baru Phase 2: search/commands/settings/templates/git/storage, sukses/gagal/edge).
+- [x] `npm run build` lolos (2026-12-30).
+- [ ] Uji perangkat Android nyata (termasuk RAM 4 GB): **BELUM DITES**.
+- [ ] Gate Phase 2 penuh belum lolos sampai storage Android asli + uji perangkat selesai.
 
 ## Phase 3 — AI Engine
 

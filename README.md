@@ -6,9 +6,9 @@ RScode adalah aplikasi mandiri yang dibangun dari nol: mobile-first AI developme
 
 Seluruh proses pengembangan RScode dirancang agar dapat dilakukan hanya dari smartphone Android, dibantu AI dan GitHub Actions CI. Baca `docs/ARCHITECTURE.md`, `docs/ROADMAP.md`, dan `docs/DEVELOPMENT-ANDROID-ONLY.md`.
 
-## Status jujur: Phase 1 / MVP foundation
+## Status jujur: Phase 1 foundation + Phase 2 Core IDE increment
 
-Repo ini adalah **fondasi Phase 1 + irisan MVP yang bisa dipakai**, bukan seluruh PRD 6 fase dan bukan produk final.
+Repo ini adalah **fondasi Phase 1 + irisan MVP + increment Phase 2 (Core IDE)**, bukan seluruh PRD 6 fase dan bukan produk final. Detail dan batas Phase 2: `docs/PHASE2.md`.
 
 ### Sudah berfungsi di frontend
 
@@ -21,6 +21,12 @@ Repo ini adalah **fondasi Phase 1 + irisan MVP yang bisa dipakai**, bukan seluru
 - Panel AI OpenAI-compatible: base URL, model, API key hanya di `sessionStorage`, konteks file aktif opsional, timeout 60 detik, tombol batal, error jelas. Tanpa provider/API key, UI menampilkan status setup dan tidak membuat jawaban palsu.
 - AI RScode terintegrasi workflow **elite-coding** orisinal: selector tipe tugas (`feature`, `bugfix`, `refactor`, `review`, `research`, `security`, `quick-fix`), dispatch modul judgment/reasoning/planning/research/coding/debugging/tools/workflows/security/evaluation, checklist gerbang G1-G7 di UI, dan system prompt yang mewajibkan baca-sebelum-tulis, kode lengkap tanpa TODO sebagai hasil selesai, verifikasi sukses/gagal/edge, status jujur **BELUM DITES**, keamanan scope/rahasia, serta laporan `Status / Diubah / Jalankan / Cara tes / Belum pasti`. Lihat `docs/AI-ELITE-CODING.md` untuk atribusi MIT ke repo sumber.
 - UI mobile-first dengan bottom navigation; layout tiga kolom di layar lebar.
+- **Phase 2:** search/replace lintas file (case/kata utuh/regex dengan error regex invalid, ganti satu/semua).
+- **Phase 2:** command palette (`Ctrl+K` / tombol Perintah) dengan fuzzy ranking; menjalankan aksi file/preview/terminal/AI/ekspor/impor dan membuka file.
+- **Phase 2:** pengaturan tema gelap/terang, ukuran font editor, tab size, word wrap — tervalidasi dan persisten di `localStorage`.
+- **Phase 2:** template proyek (Web Kosong, Aplikasi Todo, Catatan Markdown); ditambahkan ke folder baru tanpa menimpa, atau proyek baru dengan konfirmasi.
+- **Phase 2:** Git **lokal** berbasis snapshot (init/status/diff/stage/commit/branch/riwayat). Kompatibel dengan Git dalam konsep saja — bukan format/protokol Git asli, tanpa remote/clone/pull/push/merge.
+- **Phase 2:** abstraksi storage proyek (`ProjectStorageAdapter` async) dengan implementasi localStorage + in-memory; kontrak adapter Android SAF/app-private terdokumentasi di `docs/PHASE2.md` dan **BELUM DITES** di perangkat.
 
 ### Scaffold native
 
@@ -30,7 +36,7 @@ Repo ini adalah **fondasi Phase 1 + irisan MVP yang bisa dipakai**, bukan seluru
 
 ### Belum termasuk / fase berikutnya
 
-Git asli, LSP/DAP, terminal shell Android asli, akses storage Android asli, AI agent multi-file dengan approval, visual builder, plugin marketplace, cloud workspace/build, kolaborasi, deployment, dan database studio belum terimplementasi. Jangan menganggap placeholder sebagai fitur.
+Git remote/protokol asli, LSP/DAP, terminal shell Android asli, akses storage Android asli (SAF/app-private), AI agent multi-file dengan approval, visual builder, plugin marketplace, cloud workspace/build, kolaborasi, deployment, dan database studio belum terimplementasi. Jangan menganggap placeholder sebagai fitur.
 
 ## Arsitektur
 
