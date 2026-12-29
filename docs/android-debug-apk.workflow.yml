@@ -1,0 +1,113 @@
+name: Android debug APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build-debug-apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      ANDROID_HOME: ${{ github.workspace }}/.android-sdk
+      ANDROID_SDK_ROOT: ${{ github.workspace }}/.android-sdk
+      NDK_HOME: ${{ github.workspace }}/.android-sdk/ndk/27.0.12077973
+      CARGO_TERM_COLOR: always
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7.2.0
+        with:
+          node-version: '24.22.1'
+          cache: npm
+
+      - name: Setup JDK 17
+        uses: actions/setup-java@v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v4.0.4
+
+      - name: Install Android SDK packages
+        shell: bash
+        run: |
+          set -euo pipefail
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager \
+            "platform-tools" \
+            "platforms;android-36" \
+            "build-tools;36.0.0" \
+            "ndk;27.0.12077973"
+
+      - name: Setup Rust stable with Android target
+        uses: dtolnay/rust-toolchain@v1
+        with:
+          toolchain: stable
+          targets: aarch64-linux-android
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Test and build frontend
+        run: |
+          npm test
+          npm run build
+
+      - name: Test Rust core
+        run: cargo test -p rscode-core
+
+      # Icon is binary, so CI generates the Phase 1 placeholder icon.
+      - name: Generate app icon
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p src-tauri/icons
+          python3 - <<'PYEOF'
+          import struct, zlib, pathlib
+          W = H = 512
+          rows = []
+          for y in range(H):
+              row = bytearray([0])
+              for x in range(W):
+                  r = int(18 + 40 * x / W); g = int(24 + 30 * y / H); b = int(64 + 90 * (x + y) / (W + H))
+                  if abs(x - y) < 28:
+                      r, g, b = 94, 234, 212
+                  row += bytes((r, g, b))
+              rows.append(bytes(row))
+          def chunk(t, data):
+              return struct.pack('>I', len(data)) + t + data + struct.pack('>I', zlib.crc32(t + data) & 0xffffffff)
+          png = b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', W, H, 8, 2, 0, 0, 0)) + chunk(b'IDAT', zlib.compress(b''.join(rows))) + chunk(b'IEND', b'')
+          pathlib.Path('src-tauri/icons/icon.png').write_bytes(png)
+          PYEOF
+          test -s src-tauri/icons/icon.png
+
+      - name: Initialize Tauri Android project
+        run: npm run tauri android init -- --ci
+
+      # Debug build only: Gradle debug signing. No release keystore or secret is used.
+      - name: Build debug APK (arm64)
+        run: npm run tauri android build -- --debug --apk --target aarch64
+
+      - name: Collect APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist-apk
+          find src-tauri/gen/android -path '*outputs/apk*' -name '*.apk' -print -exec cp {} dist-apk/ \;
+          test -n "$(find dist-apk -name '*.apk' -print -quit)"
+          sha256sum dist-apk/*.apk | tee dist-apk/SHA256SUMS.txt
+
+      - name: Upload debug APK artifact
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: rscode-debug-apk
+          path: dist-apk/
+          if-no-files-found: error
