@@ -1,0 +1,16 @@
+node_modules/
+dist/
+target/
+src-tauri/target/
+src-tauri/gen/
+*.log
+.env
+.env.*
+!.env.example
+*.jks
+*.keystore
+keystore.properties
+**/keystore.properties
+*.p12
+*.pfx
+.DS_Store
