@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { CodeEditor } from './components/CodeEditor';
 import { AiPanel } from './components/AiPanel';
 import {
@@ -33,8 +33,15 @@ import {
   type GitState,
 } from './lib/git';
 import { LocalStorageProjectStorage, type PersistedProject } from './lib/storage';
+import {
+  ApiStudioPanel, DatabasePanel, DiagnosticsPanel, PluginsPanel, SecurityPanel, VisualPanel,
+} from './components/AdvancedPanels';
+import { CloudPanel, EcosystemPanel } from './components/CloudEcosystemPanels';
+import type { WorkspaceSnapshot } from './lib/cloud';
+import { checkPrivacyPolicyUrl } from './lib/ecosystem';
 
-type Panel = 'files' | 'editor' | 'preview' | 'terminal' | 'ai' | 'tools' | 'search' | 'git' | 'settings' | 'templates';
+type Panel = 'files' | 'editor' | 'preview' | 'terminal' | 'ai' | 'tools' | 'search' | 'git' | 'settings' | 'templates'
+  | 'diagnostics' | 'visual' | 'api' | 'database' | 'plugins' | 'security' | 'cloud' | 'ecosystem';
 const GIT_KEY = 'rscode.git.v1';
 const projectStorage = new LocalStorageProjectStorage(localStorage);
 
@@ -85,6 +92,7 @@ export default function App() {
   const [newBranch, setNewBranch] = useState('');
   const [showDiff, setShowDiff] = useState(false);
   const [templatePrefix, setTemplatePrefix] = useState('');
+  const [privacyDraft, setPrivacyDraft] = useState<string | null>(null);
 
   useEffect(() => {
     const payload: PersistedProject = { project, openTabs, activePath, savedAt: new Date().toISOString() };
@@ -197,6 +205,17 @@ export default function App() {
     setStatus(`${message} State Git lokal direset untuk proyek baru ini.`);
   }
 
+  function restoreSnapshot(snapshot: WorkspaceSnapshot) {
+    setProject(snapshot.project);
+    const first = Object.keys(snapshot.project.files).sort()[0] ?? null;
+    setOpenTabs(first ? [first] : []);
+    setActivePath(first);
+    setGit(snapshot.git);
+    setSettings(saveSettings(localStorage, snapshot.settings));
+    setPrivacyDraft(null);
+    setStatus(`Snapshot dipulihkan: ${snapshot.project.name} (${new Date(snapshot.createdAt).toLocaleString('id-ID')}).`);
+  }
+
   async function importProject(file: File) {
     try {
       const parsed: unknown = JSON.parse(await file.text());
@@ -273,6 +292,18 @@ export default function App() {
     setPanel('editor');
   }
 
+  function applyAiFiles(nextFiles: Record<string, string>, message: string) {
+    const folders = new Set(project.folders);
+    for (const path of Object.keys(nextFiles)) {
+      const parts = path.split('/').slice(0, -1);
+      for (let i = 1; i <= parts.length; i += 1) folders.add(parts.slice(0, i).join('/'));
+    }
+    setProject({ ...project, files: nextFiles, folders: [...folders].sort((a, b) => a.localeCompare(b)) });
+    setOpenTabs((tabs) => tabs.filter((tab) => nextFiles[tab] !== undefined));
+    if (activePath && nextFiles[activePath] === undefined) setActivePath(Object.keys(nextFiles).sort()[0] ?? null);
+    setStatus(message);
+  }
+
   function doCommit() {
     if (!git) return;
     const result = commitStaged(git, commitMessage);
@@ -317,6 +348,14 @@ export default function App() {
     { id: 'view.git', title: 'Buka Git Lokal', category: 'Tampilan', keywords: ['commit', 'branch', 'version'], run: () => setPanel('git') },
     { id: 'view.templates', title: 'Template Proyek', category: 'Tampilan', keywords: ['starter', 'contoh'], run: () => setPanel('templates') },
     { id: 'view.settings', title: 'Pengaturan Editor', category: 'Tampilan', keywords: ['theme', 'font', 'tema'], run: () => setPanel('settings') },
+    { id: 'view.diagnostics', title: 'Diagnostics & Simbol', category: 'Phase 4', keywords: ['lsp', 'outline', 'rename', 'definisi'], run: () => setPanel('diagnostics') },
+    { id: 'view.visual', title: 'Visual Builder', category: 'Phase 4', keywords: ['blok', 'halaman', 'desain'], run: () => setPanel('visual') },
+    { id: 'view.api', title: 'API Studio', category: 'Phase 4', keywords: ['http', 'request', 'rest'], run: () => setPanel('api') },
+    { id: 'view.database', title: 'Database Lokal', category: 'Phase 4', keywords: ['sql', 'tabel', 'query'], run: () => setPanel('database') },
+    { id: 'view.plugins', title: 'Plugin', category: 'Phase 4', keywords: ['extension', 'ekstensi', 'sandbox'], run: () => setPanel('plugins') },
+    { id: 'view.security', title: 'Keamanan & Performa', category: 'Phase 4', keywords: ['scanner', 'secret', 'profiler'], run: () => setPanel('security') },
+    { id: 'view.cloud', title: 'Cloud & Remote Build', category: 'Phase 5', keywords: ['github', 'actions', 'apk', 'artifact', 'snapshot', 'backup', 'deployment', 'biaya'], run: () => setPanel('cloud') },
+    { id: 'view.ecosystem', title: 'Marketplace & Kolaborasi', category: 'Phase 6', keywords: ['marketplace', 'tema', 'extension', 'komentar', 'share', 'bundle', 'kolaborasi'], run: () => setPanel('ecosystem') },
     {
       id: 'settings.theme.toggle',
       title: settings.theme === 'dark' ? 'Tema Terang' : 'Tema Gelap',
@@ -341,10 +380,17 @@ export default function App() {
     registry.execute(command.id);
   }
 
-  const sidePanels: Panel[] = ['preview', 'terminal', 'ai', 'tools', 'search', 'git', 'settings', 'templates'];
+  const sidePanels: Panel[] = ['preview', 'terminal', 'ai', 'tools', 'search', 'git', 'settings', 'templates', 'diagnostics', 'visual', 'api', 'database', 'plugins', 'security', 'cloud', 'ecosystem'];
+  const advancedProps = {
+    files: project.files,
+    activePath,
+    onOpenFile: openFile,
+    onApplyFiles: applyAiFiles,
+    notify: setStatus,
+  };
 
   return (
-    <div className={`app-shell theme-${settings.theme}`}>
+    <div className={`app-shell theme-${settings.theme}`} style={{ '--rscode-accent': settings.accentColor } as CSSProperties}>
       <header className="topbar">
         <div>
           <strong>RScode</strong>
@@ -461,9 +507,9 @@ export default function App() {
           {panel === 'ai' && (
             <AiPanel
               projectName={project.name}
-              filePaths={Object.keys(project.files).sort()}
+              files={project.files}
               activePath={activePath}
-              activeContent={activePath ? project.files[activePath] ?? '' : ''}
+              onApplyFiles={applyAiFiles}
             />
           )}
           {panel === 'search' && (
@@ -610,13 +656,76 @@ export default function App() {
                 Word wrap editor
               </label>
               <p className="muted small">Pengaturan tersimpan di localStorage perangkat ini. Mengubah pengaturan editor mereset riwayat undo editor (isi file tidak berubah).</p>
+              <h3>Tentang RScode</h3>
+              <p className="small">RScode — Your Phone Is Your Development Machine. Editor mobile-first dengan preview sandbox, terminal virtual, Git lokal, panel AI pilihanmu, cloud klien GitHub, dan marketplace lokal.</p>
+              <p className="muted small">
+                Tema marketplace aktif: {settings.marketplaceThemeId || '(default)'} · aksen {settings.accentColor}.
+                Ganti lewat panel Marketplace &amp; Kolaborasi.
+              </p>
+              <label>URL Privacy Policy (https publik)
+                <input
+                  value={privacyDraft ?? settings.privacyPolicyUrl}
+                  onChange={(event) => setPrivacyDraft(event.target.value)}
+                  placeholder="https://domainmu.example/rscode/privacy"
+                  autoComplete="off"
+                />
+              </label>
+              {(() => {
+                const check = checkPrivacyPolicyUrl(privacyDraft ?? settings.privacyPolicyUrl);
+                return check.status === 'valid' ? (
+                  <p className="small">Privacy policy: <a href={check.url} target="_blank" rel="noreferrer">{check.url}</a></p>
+                ) : (
+                  <p className="notice small" role="alert">{check.warning}</p>
+                );
+              })()}
+              <div className="row wrap">
+                <button type="button" className="secondary" onClick={() => {
+                  const check = checkPrivacyPolicyUrl(privacyDraft ?? settings.privacyPolicyUrl);
+                  if (check.status === 'invalid') { setStatus(check.warning); return; }
+                  updateSettings({ privacyPolicyUrl: check.status === 'valid' ? check.url : '' });
+                  setPrivacyDraft(null);
+                  setStatus(check.status === 'valid' ? 'URL privacy policy disimpan.' : 'URL privacy policy dikosongkan.');
+                }}>Simpan URL Privacy Policy</button>
+              </div>
+              <p className="muted small">
+                Google Play mewajibkan tautan privacy policy di listing dan di dalam aplikasi
+                (lihat docs/PLAYSTORE-RELEASE.md). Draft isinya ada di docs/PRIVACY-POLICY-DRAFT.md;
+                terbitkan di domainmu lalu isi URL-nya di sini.
+              </p>
             </section>
+          )}
+          {panel === 'diagnostics' && <DiagnosticsPanel {...advancedProps} />}
+          {panel === 'visual' && <VisualPanel {...advancedProps} />}
+          {panel === 'api' && <ApiStudioPanel {...advancedProps} />}
+          {panel === 'database' && <DatabasePanel {...advancedProps} />}
+          {panel === 'plugins' && <PluginsPanel {...advancedProps} />}
+          {panel === 'security' && <SecurityPanel {...advancedProps} />}
+          {panel === 'cloud' && (
+            <CloudPanel
+              project={project}
+              settings={settings}
+              git={git}
+              onRestoreSnapshot={restoreSnapshot}
+              onApplyFiles={applyAiFiles}
+              notify={setStatus}
+            />
+          )}
+          {panel === 'ecosystem' && (
+            <EcosystemPanel
+              project={project}
+              activePath={activePath}
+              settings={settings}
+              onApplyFiles={applyAiFiles}
+              onUpdateSettings={updateSettings}
+              onOpenFile={openFile}
+              notify={setStatus}
+            />
           )}
           {(panel === 'tools' || !sidePanels.includes(panel)) && (
             <section className="panel desktop-hint">
-              <h2>Phase 2 — Core IDE</h2>
-              <p>Search/replace lintas file, command palette (Ctrl+K), template proyek, Git lokal berbasis snapshot, dan pengaturan editor sudah terintegrasi di frontend ini.</p>
-              <p className="muted">Storage Android asli dan Git remote/protokol asli belum terhubung; uji perangkat: <strong>BELUM DITES</strong>. Lihat docs/PHASE2.md.</p>
+              <h2>Phase 2 Core IDE + Phase 3 AI Engine + Phase 4 Advanced + Phase 5 Cloud + Phase 6 Ecosystem</h2>
+              <p>Search/replace lintas file, command palette (Ctrl+K), template proyek, Git lokal berbasis snapshot, pengaturan editor, AI Engine (multi-provider fallback, streaming, konteks codebase, edit multi-file dengan approval/rollback, debug stack trace), Phase 4 Advanced (diagnostics heuristik bukan LSP, visual builder, API studio, database lokal bukan SQLite, plugin sandbox iframe, security scanner/profiler), Phase 5 Cloud klien (status GitHub Actions/artifact APK, snapshot backup, konfigurasi deployment, estimasi biaya), dan Phase 6 Ecosystem lokal (marketplace ekstensi/tema/template, komentar review, bundle berbagi dengan resolusi konflik, simulasi sinkronisasi) sudah terintegrasi di frontend ini.</p>
+              <p className="muted">Storage Android asli, Git remote/protokol asli, provider AI nyata, request API nyata, iframe plugin, server cloud (workspace terhosting/remote terminal/build/emulator/akun/billing), dan kolaborasi real-time multi-pengguna: <strong>BELUM DITES</strong> / butuh server. Lihat docs/PHASE2.md, docs/PHASE3.md, docs/PHASE4.md, docs/PHASE5-6.md, docs/CLOUD-CONTRACT.md, dan docs/COLLABORATION-CONTRACT.md.</p>
               <div className="row wrap">
                 <button type="button" onClick={() => setPanel('search')}>Cari &amp; Ganti</button>
                 <button type="button" className="secondary" onClick={() => setPanel('git')}>Git Lokal</button>
@@ -625,6 +734,14 @@ export default function App() {
                 <button type="button" className="secondary" onClick={() => setPanel('preview')}>Preview</button>
                 <button type="button" className="secondary" onClick={() => setPanel('terminal')}>Terminal</button>
                 <button type="button" className="secondary" onClick={() => setPanel('ai')}>AI</button>
+                <button type="button" className="secondary" onClick={() => setPanel('diagnostics')}>Diagnostics</button>
+                <button type="button" className="secondary" onClick={() => setPanel('visual')}>Visual Builder</button>
+                <button type="button" className="secondary" onClick={() => setPanel('api')}>API Studio</button>
+                <button type="button" className="secondary" onClick={() => setPanel('database')}>Database</button>
+                <button type="button" className="secondary" onClick={() => setPanel('plugins')}>Plugin</button>
+                <button type="button" className="secondary" onClick={() => setPanel('security')}>Keamanan &amp; Performa</button>
+                <button type="button" className="secondary" onClick={() => setPanel('cloud')}>Cloud &amp; Remote Build</button>
+                <button type="button" className="secondary" onClick={() => setPanel('ecosystem')}>Marketplace &amp; Kolaborasi</button>
               </div>
             </section>
           )}

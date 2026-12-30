@@ -12,13 +12,24 @@ export interface Settings {
   /** Tab width, clamped to 1..8. */
   tabSize: number;
   wordWrap: boolean;
+  /** Public https privacy-policy URL for Play listing + in-app link. '' = not set yet. */
+  privacyPolicyUrl: string;
+  /** Selected marketplace theme entry id ('' = default theme). */
+  marketplaceThemeId: string;
+  /** Accent color token (#rrggbb) applied as --rscode-accent. */
+  accentColor: string;
 }
+
+export const DEFAULT_ACCENT_COLOR = '#2563eb';
 
 export const DEFAULT_SETTINGS: Settings = {
   theme: 'dark',
   fontSize: 14,
   tabSize: 2,
   wordWrap: true,
+  privacyPolicyUrl: '',
+  marketplaceThemeId: '',
+  accentColor: DEFAULT_ACCENT_COLOR,
 };
 
 export const SETTINGS_KEY = 'rscode.settings.v1';
@@ -27,6 +38,17 @@ export interface KeyValueStorage {
   getItem(key: string): string | null;
   setItem(key: string, value: string): void;
   removeItem?(key: string): void;
+}
+
+function validPrivacyUrl(value: unknown): string {
+  if (typeof value !== 'string' || !value.trim()) return '';
+  try {
+    const url = new URL(value.trim());
+    if (url.protocol !== 'https:' || url.username || url.password) return '';
+    return url.toString();
+  } catch {
+    return '';
+  }
 }
 
 function clampInt(value: unknown, min: number, max: number, fallback: number): number {
@@ -43,6 +65,14 @@ export function validateSettings(value: unknown): Settings {
     fontSize: clampInt(candidate.fontSize, 10, 24, DEFAULT_SETTINGS.fontSize),
     tabSize: clampInt(candidate.tabSize, 1, 8, DEFAULT_SETTINGS.tabSize),
     wordWrap: typeof candidate.wordWrap === 'boolean' ? candidate.wordWrap : DEFAULT_SETTINGS.wordWrap,
+    privacyPolicyUrl: validPrivacyUrl(candidate.privacyPolicyUrl),
+    marketplaceThemeId: typeof candidate.marketplaceThemeId === 'string'
+      && /^[a-z][a-z0-9-]{2,63}$/.test(candidate.marketplaceThemeId)
+      ? candidate.marketplaceThemeId
+      : '',
+    accentColor: typeof candidate.accentColor === 'string' && /^#[0-9a-fA-F]{6}$/.test(candidate.accentColor)
+      ? candidate.accentColor.toLowerCase()
+      : DEFAULT_ACCENT_COLOR,
   };
 }
 

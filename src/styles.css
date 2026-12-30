@@ -112,3 +112,35 @@ h3 { font-size: .92rem; margin: 1rem 0 .5rem; }
 .app-shell.theme-light .result-list li { border-color: #cbd5e1; }
 .app-shell.theme-light .bottom-nav button { color: #64748b; }
 .app-shell.theme-light .bottom-nav button.active { color: #1d4ed8; }
+
+/* Phase 3: AI provider cards, tabs, proposal review */
+.provider-card label { margin: .45rem 0; }
+.ai-tabs { margin: .9rem 0; }
+.ai-panel select { width: auto; }
+.ai-panel label select { width: 100%; }
+.chat .diff-output { max-height: 40dvh; margin-top: .5rem; }
+.error p, .notice p { margin: .25rem 0; }
+
+/* Phase 4: diagnostics/visual/api/database/plugins/security panels */
+.diag-error, .sev-high { color: #f87171; }
+.diag-warning, .sev-medium { color: #facc15; }
+.diag-info, .sev-info { color: #60a5fa; }
+.sev-low { color: #a3a3a3; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+.grid-2 label { margin: .35rem 0; }
+.visual-preview, .plugin-frame { width: 100%; min-height: 40dvh; border: 1px solid #334155; border-radius: .8rem; background: white; }
+.result-item.active-block { outline: 2px solid #60a5fa; }
+.table-scroll { overflow-x: auto; margin: .6rem 0; }
+.data-table { border-collapse: collapse; width: 100%; font-size: .85rem; }
+.data-table th, .data-table td { border: 1px solid #334155; padding: .4rem .55rem; text-align: left; overflow-wrap: anywhere; }
+.data-table th { background: #1e293b; }
+details summary { cursor: pointer; margin: .6rem 0; }
+.app-shell.theme-light .data-table th { background: #e2e8f0; }
+.app-shell.theme-light .data-table th, .app-shell.theme-light .data-table td { border-color: #cbd5e1; }
+
+/* Phase 5/6: cloud/ecosystem panels, marketplace theme accent */
+button { background: var(--rscode-accent, #2563eb); }
+a { color: #93c5fd; }
+.app-shell.theme-light a { color: #1d4ed8; }
+.theme-swatch { display: inline-block; width: .85rem; height: .85rem; border-radius: .25rem; margin-right: .45rem; vertical-align: -0.1rem; border: 1px solid rgba(148, 163, 184, .6); }
+button:disabled { opacity: .45; cursor: not-allowed; }

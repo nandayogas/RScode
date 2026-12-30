@@ -6,9 +6,9 @@ RScode adalah aplikasi mandiri yang dibangun dari nol: mobile-first AI developme
 
 Seluruh proses pengembangan RScode dirancang agar dapat dilakukan hanya dari smartphone Android, dibantu AI dan GitHub Actions CI. Baca `docs/ARCHITECTURE.md`, `docs/ROADMAP.md`, dan `docs/DEVELOPMENT-ANDROID-ONLY.md`.
 
-## Status jujur: Phase 1 foundation + Phase 2 Core IDE increment
+## Status jujur: Phase 1 foundation + Phase 2 Core IDE + Phase 3 AI Engine + Phase 4 Advanced + Phase 5 Cloud + Phase 6 Ecosystem increment
 
-Repo ini adalah **fondasi Phase 1 + irisan MVP + increment Phase 2 (Core IDE)**, bukan seluruh PRD 6 fase dan bukan produk final. Detail dan batas Phase 2: `docs/PHASE2.md`.
+Repo ini adalah **fondasi Phase 1 + irisan MVP + increment Phase 2 (Core IDE) + increment Phase 3 (AI Engine) + increment Phase 4 (Advanced) + increment Phase 5 (Cloud klien) + increment Phase 6 (Ecosystem lokal)**, bukan seluruh PRD 6 fase dan bukan produk final. Detail dan batas: `docs/PHASE2.md`, `docs/PHASE3.md`, `docs/PHASE4.md`, dan `docs/PHASE5-6.md`.
 
 ### Sudah berfungsi di frontend
 
@@ -18,7 +18,7 @@ Repo ini adalah **fondasi Phase 1 + irisan MVP + increment Phase 2 (Core IDE)**,
 - Impor/ekspor proyek sebagai JSON tervalidasi.
 - Preview HTML/CSS/JS di iframe `sandbox="allow-scripts"` tanpa `allow-same-origin`; CSS/JS proyek di-inline.
 - Terminal **virtual** di atas filesystem proyek: `help`, `ls`, `cd`, `pwd`, `cat`, `echo`, `mkdir`, `touch`, `clear`. Ini bukan shell Android.
-- Panel AI OpenAI-compatible: base URL, model, API key hanya di `sessionStorage`, konteks file aktif opsional, timeout 60 detik, tombol batal, error jelas. Tanpa provider/API key, UI menampilkan status setup dan tidak membuat jawaban palsu.
+- Panel AI OpenAI-compatible: base URL, model, API key hanya di `sessionStorage`, timeout, tombol batal, error jelas. Tanpa provider/API key, UI menampilkan status setup dan tidak membuat jawaban palsu.
 - AI RScode terintegrasi workflow **elite-coding** orisinal: selector tipe tugas (`feature`, `bugfix`, `refactor`, `review`, `research`, `security`, `quick-fix`), dispatch modul judgment/reasoning/planning/research/coding/debugging/tools/workflows/security/evaluation, checklist gerbang G1-G7 di UI, dan system prompt yang mewajibkan baca-sebelum-tulis, kode lengkap tanpa TODO sebagai hasil selesai, verifikasi sukses/gagal/edge, status jujur **BELUM DITES**, keamanan scope/rahasia, serta laporan `Status / Diubah / Jalankan / Cara tes / Belum pasti`. Lihat `docs/AI-ELITE-CODING.md` untuk atribusi MIT ke repo sumber.
 - UI mobile-first dengan bottom navigation; layout tiga kolom di layar lebar.
 - **Phase 2:** search/replace lintas file (case/kata utuh/regex dengan error regex invalid, ganti satu/semua).
@@ -27,6 +27,10 @@ Repo ini adalah **fondasi Phase 1 + irisan MVP + increment Phase 2 (Core IDE)**,
 - **Phase 2:** template proyek (Web Kosong, Aplikasi Todo, Catatan Markdown); ditambahkan ke folder baru tanpa menimpa, atau proyek baru dengan konfirmasi.
 - **Phase 2:** Git **lokal** berbasis snapshot (init/status/diff/stage/commit/branch/riwayat). Kompatibel dengan Git dalam konsep saja — bukan format/protokol Git asli, tanpa remote/clone/pull/push/merge.
 - **Phase 2:** abstraksi storage proyek (`ProjectStorageAdapter` async) dengan implementasi localStorage + in-memory; kontrak adapter Android SAF/app-private terdokumentasi di `docs/PHASE2.md` dan **BELUM DITES** di perangkat.
+- **Phase 3:** AI Engine — multi-provider OpenAI-compatible (preset + custom) dengan fallback berurutan pada error retryable, streaming SSE, usage/token tracking, cancellation; context engine/index codebase terbatas yang mengecualikan file rahasia/biner/besar; edit multi-file via proposal JSON dengan diff review, approval per file, apply atomik, riwayat, dan rollback; AI debugging dari stack trace JS/TS/Rust/Gradle-Kotlin tanpa eksekusi otomatis. Detail: `docs/PHASE3.md`. Provider nyata dengan key pengguna di perangkat: **BELUM DITES**.
+- **Phase 4:** diagnostics heuristik di browser (**bukan LSP**) dengan outline simbol, go-to-definition per nama, dan rename lintas file ber-preview; visual builder blok yang menghasilkan HTML/CSS/JS deterministik dengan sinkronisasi balik subset; API studio (HTTPS/localhost saja, endpoint metadata/IP privat diblokir, riwayat tanpa nilai Authorization); database lokal bertipe + query mirip SQL subset (**bukan SQLite**); plugin katalog lokal dengan allowlist izin yang berjalan di iframe sandbox tanpa allow-same-origin; security scanner pola (secret teredaksi) + profiler statis. Detail: `docs/PHASE4.md`. Iframe plugin dan request API nyata di perangkat: **BELUM DITES**.
+- **Phase 5:** klien cloud GitHub — status workflow run + artifact APK repo publik (token opsional hanya sesi, tidak disimpan), snapshot backup workspace ber-checksum dengan pratinjau konflik restore, generator konfigurasi deployment (GitHub Pages/static hosting/checklist rilis Android), dan estimasi biaya/kuota dari angka pengguna sendiri (dilabeli estimasi, bukan tagihan). Detail: `docs/PHASE5-6.md`. Server cloud terhosting adalah kontrak di `docs/CLOUD-CONTRACT.md`: **BELUM DITES**, belum ada.
+- **Phase 6:** marketplace **lokal** ekstensi/tema/template dengan kompatibilitas versi, izin, checksum integritas, install/enable/disable/remove (tema benar-benar mengubah aksen UI, template benar-benar ditambahkan, ekstensi terhubung plugin sandbox); komentar review berjangkar file+baris; bundle berbagi proyek dengan resolusi konflik punyaku/punya mereka per file; simulasi lokal protokol sinkronisasi (vector-clock-ish); URL privacy policy dapat dikonfigurasi di Pengaturan > Tentang. Detail: `docs/PHASE5-6.md`. Kolaborasi real-time adalah kontrak di `docs/COLLABORATION-CONTRACT.md`: **BELUM DITES**, butuh server.
 
 ### Scaffold native
 
@@ -36,14 +40,14 @@ Repo ini adalah **fondasi Phase 1 + irisan MVP + increment Phase 2 (Core IDE)**,
 
 ### Belum termasuk / fase berikutnya
 
-Git remote/protokol asli, LSP/DAP, terminal shell Android asli, akses storage Android asli (SAF/app-private), AI agent multi-file dengan approval, visual builder, plugin marketplace, cloud workspace/build, kolaborasi, deployment, dan database studio belum terimplementasi. Jangan menganggap placeholder sebagai fitur.
+Git remote/protokol asli, LSP/DAP asli, terminal shell Android asli, akses storage Android asli (SAF/app-private), AI project architect/workflow automation lanjutan, plugin WebAssembly, server cloud (workspace terhosting/remote terminal/build/emulator/akun/billing), marketplace jaringan, dan kolaborasi real-time belum terimplementasi — yang ada adalah klien/katalog lokal Phase 5/6 plus dokumen kontrak servernya. Jangan menganggap placeholder sebagai fitur.
 
 ## Arsitektur
 
 ```text
 rscode/
 ├── src/                    React + TypeScript + CodeMirror 6
-│   ├── ai/                 Workflow elite-coding RScode + unit test
+│   ├── ai/                 Elite-coding + providers/context/edits/debug Phase 3 + unit test
 │   ├── components/         Editor dan panel AI
 │   └── lib/                Filesystem virtual, preview, terminal virtual + tes
 ├── crates/rscode-core/     Rust core tanpa dependency eksternal (Phase 1)
@@ -105,7 +109,7 @@ Baca `docs/KEYSTORE.md` sebelum membuat keystore.
 
 ## Keamanan
 
-- API key AI hanya di `sessionStorage`, tidak di source/localStorage.
+- API key AI hanya di `sessionStorage`, tidak di source/localStorage/ekspor/riwayat edit/log; teks error provider dibersihkan dari key sebelum ditampilkan.
 - Preview memakai iframe sandbox tanpa `allow-same-origin`.
 - Path proyek divalidasi di TypeScript dan Rust core.
 - `.gitignore` mengecualikan keystore, `keystore.properties`, `.env`, `node_modules`, `dist`, dan target build.
