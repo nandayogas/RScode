@@ -1,5 +1,5 @@
 /**
- * Local version control over the virtual filesystem (Phase 2).
+ * Local version control over the virtual filesystem .
  *
  * Honest scope: this is an original, snapshot-based local VCS that is
  * compatible with Git *in concept* (init/status/diff/stage/commit/branch).

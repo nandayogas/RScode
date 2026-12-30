@@ -42,6 +42,41 @@ import { checkPrivacyPolicyUrl } from './lib/ecosystem';
 
 type Panel = 'files' | 'editor' | 'preview' | 'terminal' | 'ai' | 'tools' | 'search' | 'git' | 'settings' | 'templates'
   | 'diagnostics' | 'visual' | 'api' | 'database' | 'plugins' | 'security' | 'cloud' | 'ecosystem';
+
+const ICON_PATHS: Record<string, string> = {
+  files: 'M4 5a2 2 0 0 1 2-2h4l2 3h6a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z',
+  editor: 'M8 6l-5 6 5 6M16 6l5 6-5 6',
+  preview: 'M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
+  terminal: 'M4 5h16v14H4z M7 9l3 3-3 3M12 15h5',
+  ai: 'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z',
+  more: 'M4 7h16M4 12h16M4 17h16',
+  search: 'M11 5a6 6 0 1 0 0 12 6 6 0 0 0 0-12z M15.5 15.5L21 21',
+  git: 'M7 4v13M7 8c6 0 10-1 10-4M17 13a3 3 0 1 0 0 6 3 3 0 0 0 0-6z M7 17a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
+  template: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
+  settings: 'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1',
+  diagnostics: 'M5 19V10M12 19V5M19 19v-8',
+  visual: 'M4 5h16v11H4zM4 20h16M9 9l3 3-3 3',
+  api: 'M8 7l-4 5 4 5M16 7l4 5-4 5M13 4l-2 16',
+  database: 'M12 4c5 0 8 1.3 8 3s-3 3-8 3-8-1.3-8-3 3-3 8-3z M4 7v10c0 1.7 3.6 3 8 3s8-1.3 8-3V7 M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3',
+  plugin: 'M9 4v4M15 4v4M7 8h10v5a5 5 0 0 1-10 0zM12 18v3',
+  security: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z M9 12l2 2 4-4',
+  cloud: 'M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6 12a3.5 3.5 0 0 0 1 6z',
+  store: 'M4 8l1.5-4h13L20 8M4 8h16v3a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-4-3zM6 14v7h12v-7',
+  command: 'M9 4H6a2 2 0 0 0-2 2v3M15 4h3a2 2 0 0 1 2 2v3M20 15v3a2 2 0 0 1-2 2h-3M9 20H6a2 2 0 0 1-2-2v-3',
+  menu: 'M4 7h16M4 12h10M4 17h16',
+  monitor: 'M3 5h18v11H3zM9 20h6M12 16v4',
+  phone: 'M8 3h8v18H8zM11 18h2',
+  close: 'M6 6l12 12M18 6L6 18',
+};
+
+function Icon({ name }: { name: string }) {
+  return (
+    <svg className="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d={ICON_PATHS[name] ?? ICON_PATHS.more} />
+    </svg>
+  );
+}
+
 const GIT_KEY = 'rscode.git.v1';
 const projectStorage = new LocalStorageProjectStorage(localStorage);
 
@@ -76,9 +111,10 @@ export default function App() {
   const [previewNonce, setPreviewNonce] = useState(0);
   const importRef = useRef<HTMLInputElement | null>(null);
 
-  // Phase 2 state
   const [settings, setSettings] = useState<Settings>(() => loadSettings(localStorage));
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [wideScreen, setWideScreen] = useState(() => typeof window !== 'undefined' && window.innerWidth >= 1024);
   const [paletteQuery, setPaletteQuery] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [searchReplacement, setSearchReplacement] = useState('');
@@ -121,10 +157,18 @@ export default function App() {
         setPaletteQuery('');
         setPaletteOpen((open) => !open);
       }
-      if (event.key === 'Escape') setPaletteOpen(false);
+      if (event.key === 'Escape') { setPaletteOpen(false); setDrawerOpen(false); }
     }
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  useEffect(() => {
+    const query = window.matchMedia('(min-width: 1024px)');
+    const update = () => setWideScreen(query.matches);
+    update();
+    query.addEventListener('change', update);
+    return () => query.removeEventListener('change', update);
   }, []);
 
   const tree = useMemo(() => listTree(project), [project]);
@@ -334,6 +378,15 @@ export default function App() {
     );
   }
 
+  const desktopMode = settings.layoutMode === 'desktop' || (settings.layoutMode === 'auto' && wideScreen);
+  function toggleLayout() {
+    updateSettings({ layoutMode: desktopMode ? 'mobile' : 'desktop' });
+  }
+  function goPanel(target: Panel) {
+    setPanel(target);
+    setDrawerOpen(false);
+  }
+
   const commands: Command[] = [
     { id: 'file.new', title: 'File Baru', category: 'File', keywords: ['create', 'buat'], run: () => promptCreate('file') },
     { id: 'folder.new', title: 'Folder Baru', category: 'File', keywords: ['create', 'buat'], run: () => promptCreate('folder') },
@@ -348,14 +401,14 @@ export default function App() {
     { id: 'view.git', title: 'Buka Git Lokal', category: 'Tampilan', keywords: ['commit', 'branch', 'version'], run: () => setPanel('git') },
     { id: 'view.templates', title: 'Template Proyek', category: 'Tampilan', keywords: ['starter', 'contoh'], run: () => setPanel('templates') },
     { id: 'view.settings', title: 'Pengaturan Editor', category: 'Tampilan', keywords: ['theme', 'font', 'tema'], run: () => setPanel('settings') },
-    { id: 'view.diagnostics', title: 'Diagnostics & Simbol', category: 'Phase 4', keywords: ['lsp', 'outline', 'rename', 'definisi'], run: () => setPanel('diagnostics') },
-    { id: 'view.visual', title: 'Visual Builder', category: 'Phase 4', keywords: ['blok', 'halaman', 'desain'], run: () => setPanel('visual') },
-    { id: 'view.api', title: 'API Studio', category: 'Phase 4', keywords: ['http', 'request', 'rest'], run: () => setPanel('api') },
-    { id: 'view.database', title: 'Database Lokal', category: 'Phase 4', keywords: ['sql', 'tabel', 'query'], run: () => setPanel('database') },
-    { id: 'view.plugins', title: 'Plugin', category: 'Phase 4', keywords: ['extension', 'ekstensi', 'sandbox'], run: () => setPanel('plugins') },
-    { id: 'view.security', title: 'Keamanan & Performa', category: 'Phase 4', keywords: ['scanner', 'secret', 'profiler'], run: () => setPanel('security') },
-    { id: 'view.cloud', title: 'Cloud & Remote Build', category: 'Phase 5', keywords: ['github', 'actions', 'apk', 'artifact', 'snapshot', 'backup', 'deployment', 'biaya'], run: () => setPanel('cloud') },
-    { id: 'view.ecosystem', title: 'Marketplace & Kolaborasi', category: 'Phase 6', keywords: ['marketplace', 'tema', 'extension', 'komentar', 'share', 'bundle', 'kolaborasi'], run: () => setPanel('ecosystem') },
+    { id: 'view.diagnostics', title: 'Diagnostics & Simbol', category: 'Alat', keywords: ['lsp', 'outline', 'rename', 'definisi'], run: () => setPanel('diagnostics') },
+    { id: 'view.visual', title: 'Visual Builder', category: 'Alat', keywords: ['blok', 'halaman', 'desain'], run: () => setPanel('visual') },
+    { id: 'view.api', title: 'API Studio', category: 'Alat', keywords: ['http', 'request', 'rest'], run: () => setPanel('api') },
+    { id: 'view.database', title: 'Database Lokal', category: 'Alat', keywords: ['sql', 'tabel', 'query'], run: () => setPanel('database') },
+    { id: 'view.plugins', title: 'Plugin', category: 'Alat', keywords: ['extension', 'ekstensi', 'sandbox'], run: () => setPanel('plugins') },
+    { id: 'view.security', title: 'Keamanan & Performa', category: 'Alat', keywords: ['scanner', 'secret', 'profiler'], run: () => setPanel('security') },
+    { id: 'view.cloud', title: 'Cloud & Remote Build', category: 'Cloud', keywords: ['github', 'actions', 'apk', 'artifact', 'snapshot', 'backup', 'deployment', 'biaya'], run: () => setPanel('cloud') },
+    { id: 'view.ecosystem', title: 'Marketplace & Kolaborasi', category: 'Ekosistem', keywords: ['marketplace', 'tema', 'extension', 'komentar', 'share', 'bundle', 'kolaborasi'], run: () => setPanel('ecosystem') },
     {
       id: 'settings.theme.toggle',
       title: settings.theme === 'dark' ? 'Tema Terang' : 'Tema Gelap',
@@ -390,17 +443,84 @@ export default function App() {
   };
 
   return (
-    <div className={`app-shell theme-${settings.theme}`} style={{ '--rscode-accent': settings.accentColor } as CSSProperties}>
+    <div className={`app-shell theme-${settings.theme} ${desktopMode ? 'layout-desktop' : 'layout-mobile'}`} style={{ '--rscode-accent': settings.accentColor } as CSSProperties}>
       <header className="topbar">
-        <div>
-          <strong>RScode</strong>
-          <span>Your Phone Is Your Development Machine</span>
-        </div>
-        <button type="button" className="secondary palette-button" onClick={() => { setPaletteQuery(''); setPaletteOpen(true); }}>
-          Perintah <kbd>Ctrl+K</kbd>
+        <button type="button" className="icon-button hamburger" aria-label="Buka menu" aria-expanded={drawerOpen} onClick={() => setDrawerOpen(true)}>
+          <Icon name="menu" />
         </button>
-        <span className="status" role="status">{status}</span>
+        <div className="brand">
+          <span className="brand-mark" aria-hidden="true">&lt;/&gt;</span>
+          <span className="brand-text">
+            <strong>RScode</strong>
+            <small>{project.name}</small>
+          </span>
+        </div>
+        <span className="save-status" role="status" title={status}>
+          <span className="save-dot" aria-hidden="true" />
+          <span className="save-label">{status.startsWith('Autosave') ? status : 'Tersimpan'}</span>
+        </span>
+        <button type="button" className="icon-button" aria-label="Perintah" title="Perintah (Ctrl+K)" onClick={() => { setPaletteQuery(''); setPaletteOpen(true); }}>
+          <Icon name="command" />
+        </button>
+        <button type="button" className="icon-button" aria-label={desktopMode ? 'Mode ponsel' : 'Mode desktop'} title={desktopMode ? 'Mode ponsel' : 'Mode desktop'} onClick={toggleLayout}>
+          <Icon name={desktopMode ? 'phone' : 'monitor'} />
+        </button>
       </header>
+
+      {drawerOpen && (
+        <div className="drawer-backdrop" role="presentation" onClick={() => setDrawerOpen(false)}>
+          <aside className="drawer" role="dialog" aria-label="Menu utama" onClick={(event) => event.stopPropagation()}>
+            <div className="drawer-head">
+              <span className="brand-mark" aria-hidden="true">&lt;/&gt;</span>
+              <span className="brand-text"><strong>RScode</strong><small>{project.name}</small></span>
+              <button type="button" className="icon-button" aria-label="Tutup menu" onClick={() => setDrawerOpen(false)}>
+                <Icon name="close" />
+              </button>
+            </div>
+            <nav className="drawer-nav">
+              {([
+                ['Utama', [
+                  ['files', 'files', 'Files'], ['editor', 'editor', 'Editor'], ['preview', 'preview', 'Preview'],
+                  ['terminal', 'terminal', 'Terminal'], ['ai', 'ai', 'Asisten AI'],
+                ]],
+                ['Kode', [
+                  ['search', 'search', 'Cari & Ganti'], ['git', 'git', 'Git Lokal'],
+                  ['templates', 'template', 'Template'], ['diagnostics', 'diagnostics', 'Diagnostics'],
+                  ['visual', 'visual', 'Visual Builder'],
+                ]],
+                ['Alat', [
+                  ['api', 'api', 'API Studio'], ['database', 'database', 'Database'],
+                  ['plugins', 'plugin', 'Plugin'], ['security', 'security', 'Keamanan & Performa'],
+                ]],
+                ['Cloud', [
+                  ['cloud', 'cloud', 'Cloud & Remote Build'], ['ecosystem', 'store', 'Marketplace & Kolaborasi'],
+                ]],
+              ] as Array<[string, Array<[Panel, string, string]>]>).map(([group, items]) => (
+                <div key={group} className="drawer-group">
+                  <h3 className="menu-group-title">{group}</h3>
+                  {items.map(([target, iconName, title]) => (
+                    <button key={target} type="button" className={`drawer-item ${panel === target ? 'active' : ''}`} onClick={() => goPanel(target)}>
+                      <span className="menu-icon"><Icon name={iconName} /></span>
+                      <span className="grow">{title}</span>
+                    </button>
+                  ))}
+                </div>
+              ))}
+            </nav>
+            <div className="drawer-foot">
+              <button type="button" className="drawer-item" onClick={toggleLayout}>
+                <span className="menu-icon"><Icon name={desktopMode ? 'phone' : 'monitor'} /></span>
+                <span className="grow">{desktopMode ? 'Mode Ponsel' : 'Mode Desktop'}</span>
+              </button>
+              <button type="button" className={`drawer-item ${panel === 'settings' ? 'active' : ''}`} onClick={() => goPanel('settings')}>
+                <span className="menu-icon"><Icon name="settings" /></span>
+                <span className="grow">Pengaturan</span>
+              </button>
+              <p className="muted small drawer-version">RScode 0.1.0</p>
+            </div>
+          </aside>
+        </div>
+      )}
 
       {paletteOpen && (
         <div className="palette-backdrop" role="presentation" onClick={() => setPaletteOpen(false)}>
@@ -462,7 +582,7 @@ export default function App() {
               </li>
             ))}
           </ul>
-          <p className="muted small">Filesystem virtual tersimpan di localStorage perangkat ini. Storage Android asli (SAF/app-private) belum terhubung — lihat docs/PHASE2.md.</p>
+          <p className="muted small">Tersimpan otomatis di perangkat ini.</p>
         </aside>
 
         <section className={`editor-area panel-section ${panel === 'editor' ? 'mobile-visible' : ''}`} aria-label="Editor">
@@ -549,8 +669,7 @@ export default function App() {
             <section className="panel" aria-label="Git lokal">
               <h2>Git Lokal</h2>
               <p className="muted small">
-                Version control lokal berbasis snapshot, kompatibel dengan Git <em>dalam konsep</em> (init/status/diff/stage/commit/branch).
-                Ini bukan protokol/format Git asli: tidak ada remote, clone, pull, push, atau merge.
+Version control lokal di perangkat ini.
               </p>
               {!git && (
                 <button type="button" onClick={() => { setGit(initGit()); setStatus('Git lokal diinisialisasi (branch main)'); }}>
@@ -643,6 +762,13 @@ export default function App() {
                   <option value="light">Terang</option>
                 </select>
               </label>
+              <label>Tampilan
+                <select value={settings.layoutMode} onChange={(event) => updateSettings({ layoutMode: event.target.value as Settings['layoutMode'] })}>
+                  <option value="auto">Otomatis</option>
+                  <option value="mobile">Ponsel</option>
+                  <option value="desktop">Desktop</option>
+                </select>
+              </label>
               <label>Ukuran font editor: {settings.fontSize}px
                 <input type="range" min={10} max={24} value={settings.fontSize} onChange={(event) => updateSettings({ fontSize: Number(event.target.value) })} />
               </label>
@@ -655,9 +781,9 @@ export default function App() {
                 <input type="checkbox" checked={settings.wordWrap} onChange={(event) => updateSettings({ wordWrap: event.target.checked })} />
                 Word wrap editor
               </label>
-              <p className="muted small">Pengaturan tersimpan di localStorage perangkat ini. Mengubah pengaturan editor mereset riwayat undo editor (isi file tidak berubah).</p>
+              <p className="muted small">Tersimpan di perangkat ini.</p>
               <h3>Tentang RScode</h3>
-              <p className="small">RScode — Your Phone Is Your Development Machine. Editor mobile-first dengan preview sandbox, terminal virtual, Git lokal, panel AI pilihanmu, cloud klien GitHub, dan marketplace lokal.</p>
+              <p className="small">RScode — Your Phone Is Your Development Machine.</p>
               <p className="muted small">
                 Tema marketplace aktif: {settings.marketplaceThemeId || '(default)'} · aksen {settings.accentColor}.
                 Ganti lewat panel Marketplace &amp; Kolaborasi.
@@ -687,11 +813,7 @@ export default function App() {
                   setStatus(check.status === 'valid' ? 'URL privacy policy disimpan.' : 'URL privacy policy dikosongkan.');
                 }}>Simpan URL Privacy Policy</button>
               </div>
-              <p className="muted small">
-                Google Play mewajibkan tautan privacy policy di listing dan di dalam aplikasi
-                (lihat docs/PLAYSTORE-RELEASE.md). Draft isinya ada di docs/PRIVACY-POLICY-DRAFT.md;
-                terbitkan di domainmu lalu isi URL-nya di sini.
-              </p>
+              <p className="muted small">Tautan ini ditampilkan untuk keperluan rilis aplikasi.</p>
             </section>
           )}
           {panel === 'diagnostics' && <DiagnosticsPanel {...advancedProps} />}
@@ -722,36 +844,74 @@ export default function App() {
             />
           )}
           {(panel === 'tools' || !sidePanels.includes(panel)) && (
-            <section className="panel desktop-hint">
-              <h2>Phase 2 Core IDE + Phase 3 AI Engine + Phase 4 Advanced + Phase 5 Cloud + Phase 6 Ecosystem</h2>
-              <p>Search/replace lintas file, command palette (Ctrl+K), template proyek, Git lokal berbasis snapshot, pengaturan editor, AI Engine (multi-provider fallback, streaming, konteks codebase, edit multi-file dengan approval/rollback, debug stack trace), Phase 4 Advanced (diagnostics heuristik bukan LSP, visual builder, API studio, database lokal bukan SQLite, plugin sandbox iframe, security scanner/profiler), Phase 5 Cloud klien (status GitHub Actions/artifact APK, snapshot backup, konfigurasi deployment, estimasi biaya), dan Phase 6 Ecosystem lokal (marketplace ekstensi/tema/template, komentar review, bundle berbagi dengan resolusi konflik, simulasi sinkronisasi) sudah terintegrasi di frontend ini.</p>
-              <p className="muted">Storage Android asli, Git remote/protokol asli, provider AI nyata, request API nyata, iframe plugin, server cloud (workspace terhosting/remote terminal/build/emulator/akun/billing), dan kolaborasi real-time multi-pengguna: <strong>BELUM DITES</strong> / butuh server. Lihat docs/PHASE2.md, docs/PHASE3.md, docs/PHASE4.md, docs/PHASE5-6.md, docs/CLOUD-CONTRACT.md, dan docs/COLLABORATION-CONTRACT.md.</p>
-              <div className="row wrap">
-                <button type="button" onClick={() => setPanel('search')}>Cari &amp; Ganti</button>
-                <button type="button" className="secondary" onClick={() => setPanel('git')}>Git Lokal</button>
-                <button type="button" className="secondary" onClick={() => setPanel('templates')}>Template</button>
-                <button type="button" className="secondary" onClick={() => setPanel('settings')}>Pengaturan</button>
-                <button type="button" className="secondary" onClick={() => setPanel('preview')}>Preview</button>
-                <button type="button" className="secondary" onClick={() => setPanel('terminal')}>Terminal</button>
-                <button type="button" className="secondary" onClick={() => setPanel('ai')}>AI</button>
-                <button type="button" className="secondary" onClick={() => setPanel('diagnostics')}>Diagnostics</button>
-                <button type="button" className="secondary" onClick={() => setPanel('visual')}>Visual Builder</button>
-                <button type="button" className="secondary" onClick={() => setPanel('api')}>API Studio</button>
-                <button type="button" className="secondary" onClick={() => setPanel('database')}>Database</button>
-                <button type="button" className="secondary" onClick={() => setPanel('plugins')}>Plugin</button>
-                <button type="button" className="secondary" onClick={() => setPanel('security')}>Keamanan &amp; Performa</button>
-                <button type="button" className="secondary" onClick={() => setPanel('cloud')}>Cloud &amp; Remote Build</button>
-                <button type="button" className="secondary" onClick={() => setPanel('ecosystem')}>Marketplace &amp; Kolaborasi</button>
-              </div>
+            <section className="panel menu-panel" aria-label="Menu">
+              <h2 className="menu-title">Menu</h2>
+              {([
+                ['Kode', [
+                  ['search', 'search', 'Cari & Ganti', 'Di semua file proyek'],
+                  ['git', 'git', 'Git Lokal', 'Commit dan branch'],
+                  ['templates', 'template', 'Template', 'Mulai proyek baru'],
+                  ['diagnostics', 'diagnostics', 'Diagnostics', 'Masalah dan simbol kode'],
+                  ['visual', 'visual', 'Visual Builder', 'Susun halaman secara visual'],
+                ]],
+                ['Alat', [
+                  ['api', 'api', 'API Studio', 'Kirim request HTTP'],
+                  ['database', 'database', 'Database', 'Tabel dan query lokal'],
+                  ['plugins', 'plugin', 'Plugin', 'Tambahan terisolasi'],
+                  ['security', 'security', 'Keamanan & Performa', 'Pindai secret dan ukuran'],
+                ]],
+                ['Cloud', [
+                  ['cloud', 'cloud', 'Cloud & Remote Build', 'Build dan backup GitHub'],
+                  ['ecosystem', 'store', 'Marketplace & Kolaborasi', 'Tema, ekstensi, berbagi'],
+                ]],
+                ['Lainnya', [
+                  ['settings', 'settings', 'Pengaturan', 'Tema dan editor'],
+                ]],
+              ] as Array<[string, Array<[Panel, string, string, string]>]>).map(([group, items]) => (
+                <div key={group} className="menu-group">
+                  <h3 className="menu-group-title">{group}</h3>
+                  <ul className="menu-list">
+                    {items.map(([target, iconName, title, subtitle]) => (
+                      <li key={target}>
+                        <button type="button" className="menu-item" onClick={() => setPanel(target)}>
+                          <span className="menu-icon"><Icon name={iconName} /></span>
+                          <span className="menu-text"><strong>{title}</strong><small>{subtitle}</small></span>
+                          <span className="menu-chevron" aria-hidden="true">›</span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
             </section>
           )}
         </section>
       </main>
 
+      <footer className="status-bar" aria-label="Status">
+        <span>{project.name}</span>
+        <span className="grow">{activePath ?? 'Tidak ada file terbuka'}</span>
+        <span>{desktopMode ? 'Desktop' : 'Ponsel'}</span>
+        <span role="status">{status}</span>
+      </footer>
+
       <nav className="bottom-nav" aria-label="Navigasi utama">
-        {([['files', 'Files'], ['editor', 'Editor'], ['preview', 'Preview'], ['terminal', 'Terminal'], ['ai', 'AI'], ['tools', 'Lainnya']] as Array<[Panel, string]>).map(([value, label]) => (
-          <button key={value} type="button" className={panel === value ? 'active' : ''} onClick={() => setPanel(value)}>{label}</button>
-        ))}
+        {([
+          ['files', 'files', 'Files'],
+          ['editor', 'editor', 'Editor'],
+          ['preview', 'preview', 'Preview'],
+          ['terminal', 'terminal', 'Terminal'],
+          ['ai', 'ai', 'AI'],
+          ['tools', 'more', 'Menu'],
+        ] as Array<[Panel, string, string]>).map(([value, iconName, label]) => {
+          const active = panel === value || (value === 'tools' && !['files', 'editor', 'preview', 'terminal', 'ai'].includes(panel));
+          return (
+            <button key={value} type="button" className={active ? 'active' : ''} aria-current={active ? 'page' : undefined} onClick={() => setPanel(value)}>
+              <Icon name={iconName} />
+              <span>{label}</span>
+            </button>
+          );
+        })}
       </nav>
     </div>
   );

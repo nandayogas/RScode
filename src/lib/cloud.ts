@@ -1,5 +1,5 @@
 /**
- * Cloud client logic (Phase 5 increment).
+ * Cloud client logic ().
  *
  * Honest scope: this is the *client side* that can run on the phone today —
  * GitHub REST reads for a public repo (workflow runs/artifacts), a local
@@ -523,7 +523,7 @@ export function generateDeploymentConfigs(input: DeploymentInput): CloudResult<R
     return fail(`Folder publish tidak valid: ${input.publishDir}`);
   }
   const pagesWorkflow = [
-    `# GitHub Pages untuk ${name} — dihasilkan RScode (Phase 5).`,
+    `# GitHub Pages untuk ${name} — dihasilkan RScode .`,
     '# Salin file ini ke .github/workflows/deploy-pages.yml di repo kamu,',
     '# lalu aktifkan Settings > Pages > Source: GitHub Actions.',
     'name: Deploy GitHub Pages',
@@ -581,7 +581,7 @@ export function generateDeploymentConfigs(input: DeploymentInput): CloudResult<R
   const checklist = [
     `# Checklist rilis Android — ${name}`,
     '',
-    'Dihasilkan RScode (Phase 5). Detail lengkap dan syarat Google Play',
+    'Dihasilkan RScode . Detail lengkap dan syarat Google Play',
     'terbaru ada di `docs/PLAYSTORE-RELEASE.md` pada repo RScode.',
     '',
     '- [ ] Debug APK hijau di GitHub Actions + smoke test perangkat nyata.',
@@ -609,7 +609,7 @@ export function generateDeploymentConfigs(input: DeploymentInput): CloudResult<R
     '- `ANDROID-RELEASE-CHECKLIST.md` — checklist rilis Android/Play.',
     '',
     'RScode hanya menghasilkan file konfigurasi ini. Deployment sungguhan',
-    'berjalan di GitHub/penyedia hosting pilihanmu dan BELUM DITES dari sini.',
+    'berjalan di GitHub/penyedia hosting pilihanmu.',
     '',
   ].join('\n');
   return {

@@ -1,5 +1,5 @@
 /**
- * RScode Phase 3 — AI multi-file edit proposals with human approval.
+ * RScode — AI multi-file edit proposals with human approval.
  *
  * Flow: the AI (or a pasted/imported JSON) proposes create/modify/delete
  * changes with full file content. Nothing is applied automatically: the user

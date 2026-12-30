@@ -1,5 +1,5 @@
 /**
- * Ecosystem foundations (Phase 6 increment): local marketplace catalog,
+ * Ecosystem foundations (): local marketplace catalog,
  * collaboration share bundles + review comments, and a pure sync-message
  * reducer simulation.
  *

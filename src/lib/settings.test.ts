@@ -15,9 +15,9 @@ describe('settings', () => {
   it('validates and clamps values (success)', () => {
     expect(validateSettings({ theme: 'light', fontSize: 18, tabSize: 4, wordWrap: false })).toEqual({
       theme: 'light', fontSize: 18, tabSize: 4, wordWrap: false,
-      privacyPolicyUrl: '', marketplaceThemeId: '', accentColor: '#2563eb',
+      privacyPolicyUrl: '', marketplaceThemeId: '', accentColor: '#2563eb', layoutMode: 'auto',
     });
-    // Phase 6: privacy URL / marketplace theme tokens (success + failure)
+    // privacy URL / marketplace theme tokens (success + failure)
     expect(validateSettings({
       privacyPolicyUrl: 'https://example.com/rscode/privacy',
       marketplaceThemeId: 'tema-senja',
@@ -53,5 +53,23 @@ describe('settings', () => {
     };
     expect(loadSettings(throwing)).toEqual(DEFAULT_SETTINGS);
     expect(saveSettings(throwing, DEFAULT_SETTINGS)).toEqual(DEFAULT_SETTINGS);
+  });
+});
+
+describe('layout mode persistence', () => {
+  it('defaults to auto and accepts mobile/desktop', () => {
+    expect(DEFAULT_SETTINGS.layoutMode).toBe('auto');
+    expect(validateSettings({ layoutMode: 'desktop' }).layoutMode).toBe('desktop');
+    expect(validateSettings({ layoutMode: 'mobile' }).layoutMode).toBe('mobile');
+  });
+  it('rejects invalid layout values back to auto', () => {
+    expect(validateSettings({ layoutMode: 'wide' }).layoutMode).toBe('auto');
+    expect(validateSettings({ layoutMode: 42 }).layoutMode).toBe('auto');
+    expect(validateSettings(null).layoutMode).toBe('auto');
+  });
+  it('round-trips desktop mode through storage', () => {
+    const storage = fakeStorage();
+    saveSettings(storage, { ...DEFAULT_SETTINGS, layoutMode: 'desktop' });
+    expect(loadSettings(storage).layoutMode).toBe('desktop');
   });
 });

@@ -1,5 +1,5 @@
 /**
- * Project storage abstraction (Phase 2).
+ * Project storage abstraction .
  *
  * The interface is async so a future Android adapter (app-private storage /
  * Storage Access Framework via Tauri commands) can implement it without

@@ -1,5 +1,5 @@
 /**
- * Search & replace across the virtual project files (Phase 2).
+ * Search & replace across the virtual project files .
  * Pure module: no DOM, no storage. Original RScode implementation.
  */
 

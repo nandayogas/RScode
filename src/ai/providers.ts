@@ -1,5 +1,5 @@
 /**
- * RScode Phase 3 — multi-provider AI gateway (OpenAI-compatible).
+ * RScode — multi-provider AI gateway (OpenAI-compatible).
  *
  * Scope and honesty notes:
  * - Every provider here speaks the OpenAI-compatible `POST /chat/completions`

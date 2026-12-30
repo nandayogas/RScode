@@ -1,9 +1,11 @@
 /**
- * Editor/UI settings with validation + persistence (Phase 2).
+ * Editor/UI settings with validation + persistence .
  * Storage is injected so this stays testable without a DOM.
  */
 
 export type ThemeName = 'dark' | 'light';
+/** Layout preference: auto = desktop on wide screens, mobile otherwise. */
+export type LayoutMode = 'auto' | 'mobile' | 'desktop';
 
 export interface Settings {
   theme: ThemeName;
@@ -18,6 +20,7 @@ export interface Settings {
   marketplaceThemeId: string;
   /** Accent color token (#rrggbb) applied as --rscode-accent. */
   accentColor: string;
+  layoutMode: LayoutMode;
 }
 
 export const DEFAULT_ACCENT_COLOR = '#2563eb';
@@ -30,6 +33,7 @@ export const DEFAULT_SETTINGS: Settings = {
   privacyPolicyUrl: '',
   marketplaceThemeId: '',
   accentColor: DEFAULT_ACCENT_COLOR,
+  layoutMode: 'auto',
 };
 
 export const SETTINGS_KEY = 'rscode.settings.v1';
@@ -73,6 +77,9 @@ export function validateSettings(value: unknown): Settings {
     accentColor: typeof candidate.accentColor === 'string' && /^#[0-9a-fA-F]{6}$/.test(candidate.accentColor)
       ? candidate.accentColor.toLowerCase()
       : DEFAULT_ACCENT_COLOR,
+    layoutMode: candidate.layoutMode === 'mobile' || candidate.layoutMode === 'desktop' || candidate.layoutMode === 'auto'
+      ? candidate.layoutMode
+      : DEFAULT_SETTINGS.layoutMode,
   };
 }
 

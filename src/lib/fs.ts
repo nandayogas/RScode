@@ -166,7 +166,7 @@ export function defaultProject(): ProjectState {
       'index.html': '<!doctype html>\n<html lang="id">\n<head>\n  <meta charset="UTF-8" />\n  <meta name="viewport" content="width=device-width, initial-scale=1" />\n  <title>Halo RScode</title>\n  <link rel="stylesheet" href="src/style.css" />\n</head>\n<body>\n  <main>\n    <h1>Halo dari RScode</h1>\n    <p>Edit file ini, lalu buka tab Preview.</p>\n    <button id="tombol">Klik saya</button>\n    <p id="hasil"></p>\n  </main>\n  <script src="src/main.js"></script>\n</body>\n</html>\n',
       'src/style.css': 'body { font-family: system-ui, sans-serif; margin: 2rem; background: #0b1020; color: #f8fafc; }\nbutton { padding: .75rem 1rem; border-radius: .75rem; border: 0; }\n',
       'src/main.js': "let hitung = 0;\ndocument.querySelector('#tombol')?.addEventListener('click', () => {\n  hitung += 1;\n  document.querySelector('#hasil').textContent = `Diklik ${hitung} kali`;\n});\n",
-      'README.md': '# Proyek pertama\n\nDibuat dengan RScode Phase 1.\n',
+      'README.md': '# Proyek pertama\n\nDibuat dengan RScode.\n',
     },
   };
 }

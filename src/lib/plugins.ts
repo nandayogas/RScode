@@ -1,5 +1,5 @@
 /**
- * Plugin system basics (Phase 4): manifest validation, a local catalog,
+ * Plugin system basics : manifest validation, a local catalog,
  * install/enable/disable/remove, and sandboxed execution.
  *
  * Honest scope: plugins run as JavaScript inside an
@@ -124,7 +124,7 @@ export function parseCatalog(input: string | unknown): PluginResult<CatalogPlugi
   return { ok: true, value: plugins };
 }
 
-/** Bundled local catalog. No network marketplace yet (Phase 6). */
+/** Bundled local catalog. No network marketplace yet . */
 export const LOCAL_CATALOG: CatalogPlugin[] = [
   {
     manifest: {

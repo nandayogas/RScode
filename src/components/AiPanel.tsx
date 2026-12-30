@@ -53,7 +53,7 @@ type AiTab = 'chat' | 'edits' | 'debug';
 const SESSION_KEYS = {
   providers: 'rscode.ai.providers.v1',
   taskType: 'rscode.ai.eliteTaskType',
-  // Phase 1 single-provider keys, migrated once into the provider list.
+  // Legacy single-provider keys, migrated once into the provider list.
   legacyApiKey: 'rscode.ai.apiKey',
   legacyBaseUrl: 'rscode.ai.baseUrl',
   legacyModel: 'rscode.ai.model',
@@ -332,12 +332,8 @@ export function AiPanel({ projectName, files, activePath, onApplyFiles }: Props)
 
   return (
     <section className="panel ai-panel" aria-label="AI">
-      <h2>AI Coding Assistant — Phase 3 AI Engine</h2>
-      <p className="muted">
-        Multi-provider OpenAI-compatible dengan fallback berurutan, streaming, konteks codebase terbatas,
-        edit multi-file dengan persetujuan, dan debug dari stack trace. API key hanya di sessionStorage tab ini:
-        tidak di localStorage, tidak di ekspor proyek, tidak di log.
-      </p>
+      <h2>Asisten AI</h2>
+      <p className="muted small">API key hanya tersimpan selama sesi ini.</p>
 
       <h3>Provider (urutan = urutan fallback)</h3>
       {providers.map((provider, position) => {

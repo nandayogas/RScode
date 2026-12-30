@@ -1,10 +1,10 @@
 /**
- * RScode Phase 3 — AI debugging assistant input parsing.
+ * RScode — AI debugging assistant input parsing.
  *
  * Parses a pasted error / stack trace (JS/TS, Rust, Gradle/Kotlin) into a
  * structured analysis and builds an elite-coding debug-plan prompt. This
  * module never executes anything: re-running tests/builds always needs the
- * user's explicit approval in the UI, per the Phase 3 gate.
+ * user's explicit approval in the UI, per the approval gate.
  */
 
 export type ErrorKind = 'javascript' | 'typescript' | 'rust' | 'gradle-kotlin' | 'unknown';

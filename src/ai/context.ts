@@ -1,5 +1,5 @@
 /**
- * RScode Phase 3 — bounded codebase context engine.
+ * RScode — bounded codebase context engine.
  *
  * Builds a small in-memory index over the virtual project files (no
  * background/aggressive indexing) and selects the most relevant snippets for

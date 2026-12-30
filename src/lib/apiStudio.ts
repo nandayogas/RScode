@@ -1,5 +1,5 @@
 /**
- * API studio: HTTP request builder + executor (Phase 4).
+ * API studio: HTTP request builder + executor .
  *
  * Safety rules (enforced before any fetch):
  * - Only https:// URLs, or http:// to localhost/127.0.0.1/[::1].

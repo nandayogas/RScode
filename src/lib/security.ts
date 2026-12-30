@@ -1,5 +1,5 @@
 /**
- * Security scanner + performance profiler basics (Phase 4).
+ * Security scanner + performance profiler basics .
  *
  * Honest scope: pattern-based heuristics over project files. It finds
  * common mistakes (hardcoded secrets, eval/innerHTML, plain-http URLs);

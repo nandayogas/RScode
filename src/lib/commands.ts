@@ -1,5 +1,5 @@
 /**
- * Command palette registry + fuzzy ranking (Phase 2). Pure module.
+ * Command palette registry + fuzzy ranking . Pure module.
  */
 
 export interface Command {

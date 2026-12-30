@@ -355,9 +355,7 @@ export function ApiStudioPanel({ notify }: AdvancedPanelProps) {
     <section className="panel" aria-label="API studio">
       <h2>API Studio</h2>
       <p className="muted small">
-        Hanya HTTPS, atau HTTP ke localhost. Endpoint metadata cloud/IP privat diblokir.
-        Variabel environment ditulis <code>{'{{NAMA}}'}</code>. Riwayat tidak menyimpan nilai Authorization.
-        CORS server tujuan tetap berlaku; request nyata di perangkat <strong>BELUM DITES</strong>.
+        Hanya HTTPS, atau HTTP ke localhost. Variabel: <code>{'{{NAMA}}'}</code>.
       </p>
       <div className="grid-2">
         <label>Method
@@ -613,9 +611,7 @@ export function PluginsPanel({ files, notify }: AdvancedPanelProps) {
     <section className="panel" aria-label="Plugin">
       <h2>Plugin</h2>
       <p className="muted small">
-        Plugin berjalan di iframe <code>sandbox="allow-scripts"</code> tanpa allow-same-origin dan
-        hanya bisa memakai bridge sesuai izin yang disetujui (read-file-names, notify).
-        Bukan runtime WebAssembly dan belum ada marketplace; perilaku iframe di perangkat Android <strong>BELUM DITES</strong>.
+        Plugin berjalan terisolasi dan hanya memakai izin yang kamu setujui.
       </p>
       <h3>Katalog Lokal</h3>
       {LOCAL_CATALOG.map((plugin) => (

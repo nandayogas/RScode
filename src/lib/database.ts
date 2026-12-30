@@ -1,5 +1,5 @@
 /**
- * Local tabular database + SQL-like query subset (Phase 4).
+ * Local tabular database + SQL-like query subset .
  *
  * Honest scope: this is NOT SQLite and not a real SQL engine. It is a small
  * typed table store persisted to localStorage with a deliberately limited

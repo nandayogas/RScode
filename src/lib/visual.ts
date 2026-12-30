@@ -1,5 +1,5 @@
 /**
- * Visual builder page model + deterministic code generation (Phase 4).
+ * Visual builder page model + deterministic code generation .
  *
  * Honest scope: a block model (heading/text/button/image/input/list) that
  * generates plain HTML/CSS/JS files, and can parse back the supported

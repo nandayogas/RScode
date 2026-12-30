@@ -1,5 +1,5 @@
 /**
- * In-browser language intelligence basics (Phase 4).
+ * In-browser language intelligence basics .
  *
  * Honest scope: this is NOT an LSP server and not a real compiler/type
  * checker. It is a small heuristic analyzer that runs entirely in the

@@ -1,5 +1,5 @@
 /**
- * Project templates (Phase 2). Original starter content written for RScode.
+ * Project templates . Original starter content written for RScode.
  * Applying a template never overwrites existing files silently: it either
  * creates a fresh project or adds files under a new folder prefix and fails
  * on any collision.

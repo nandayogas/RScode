@@ -155,12 +155,9 @@ export function CloudPanel({ project, settings, git, onRestoreSnapshot, onApplyF
 
   return (
     <section className="panel" aria-label="Cloud dan remote build">
-      <h2>Cloud &amp; Remote Build (Phase 5)</h2>
+      <h2>Cloud &amp; Remote Build</h2>
       <p className="muted small">
-        Klien GitHub untuk repo publik: status workflow run + artifact APK, snapshot backup,
-        konfigurasi deployment, dan estimasi biaya. <strong>Tidak ada server RScode</strong> —
-        workspace terhosting, remote terminal/build/emulator, akun, dan billing adalah kontrak
-        di <code>docs/CLOUD-CONTRACT.md</code> dan <strong>BELUM DITES</strong>.
+        Status build GitHub, backup snapshot, deployment, dan estimasi biaya.
       </p>
 
       <h3>GitHub Actions — build Android</h3>
@@ -282,9 +279,7 @@ export function CloudPanel({ project, settings, git, onRestoreSnapshot, onApplyF
         </ul>
       )}
       <p className="muted small">
-        Menghasilkan workflow GitHub Pages (salin manual ke <code>.github/workflows/</code>),
-        konfigurasi Netlify/Vercel, dan checklist rilis Android yang menautkan
-        <code> docs/PLAYSTORE-RELEASE.md</code>. Deployment sungguhan berjalan di penyedia pilihanmu — BELUM DITES dari sini.
+        Menghasilkan konfigurasi GitHub Pages, Netlify, dan Vercel.
       </p>
 
       <h3>Transparansi biaya &amp; kuota</h3>
@@ -519,12 +514,9 @@ export function EcosystemPanel({
 
   return (
     <section className="panel" aria-label="Marketplace dan kolaborasi">
-      <h2>Marketplace &amp; Kolaborasi (Phase 6)</h2>
+      <h2>Marketplace &amp; Kolaborasi</h2>
       <p className="muted small">
-        Katalog <strong>lokal</strong> (ekstensi/tema/template) dengan pemeriksaan kompatibilitas,
-        izin, dan checksum integritas — belum ada server marketplace, penandatanganan, atau pembayaran.
-        Kolaborasi saat ini berbasis bundle file + komentar review + simulasi protokol;
-        real-time multi-pengguna butuh server (<code>docs/COLLABORATION-CONTRACT.md</code>) dan <strong>BELUM DITES</strong>.
+        Katalog lokal ekstensi, tema, dan template.
       </p>
       {error && <p className="error" role="alert">{error}</p>}
 
@@ -651,9 +643,7 @@ export function EcosystemPanel({
 
       <h3>Simulasi sinkronisasi real-time</h3>
       <p className="muted small">
-        Reducer protokol lokal dengan version counter per aktor (vector-clock-ish).
-        Ini simulasi di perangkat ini — bukan koneksi ke pengguna lain. Transport,
-        presence, dan izin tim butuh server dan BELUM DITES.
+        Simulasi lokal penggabungan edit dan konflik.
       </p>
       <div className="row wrap">
         <button type="button" className="secondary" onClick={() => simulate('merge')}>Simulasi: edit file berbeda</button>
